@@ -8,8 +8,9 @@
 // Secrets this function reads from its environment (set via
 // `supabase secrets set`, never committed to git — see SUPABASE_SETUP.md):
 //   RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET
-//   RESEND_API_KEY (optional — confirmation emails are skipped, not broken,
-//   if this isn't set; see sendConfirmationEmail below)
+//   RESEND_API_KEY (optional — confirmation emails AND the OTP emails below
+//   are both skipped, not broken, if this isn't set; see
+//   sendConfirmationEmail and sendOtpEmail)
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided automatically by
 // the Supabase runtime — you don't set those yourself.
 
@@ -27,6 +28,14 @@ const RESEND_FROM_EMAIL = Deno.env.get("RESEND_FROM_EMAIL") ?? "REEV SAEINDIA <o
 // billed, exactly like TEAM_FEE_PAISE did in the old Code.gs.
 const TEAM_FEE_PAISE = 2000000; // ₹20,000
 const INDIVIDUAL_FEE_PAISE = 200000; // ₹2,000
+
+// ---- Email OTP verification (Team registration's captain email) ----------
+// See supabase/email_otp.sql for the table this reads/writes.
+const OTP_PURPOSE_TEAM = "team_registration";
+const OTP_CODE_TTL_MS = 10 * 60 * 1000; // a sent code is valid for 10 minutes
+const OTP_RESEND_COOLDOWN_MS = 45 * 1000; // don't let "Send code" be spammed
+const OTP_MAX_ATTEMPTS = 5; // wrong-code guesses allowed per sent code
+const OTP_VERIFIED_VALID_MS = 24 * 60 * 60 * 1000; // how long a "verified" stays good for the rest of the form
 
 const PAID_FORM_TYPES = new Set(["team", "phase1PrevTeam", "phase1NewTeam", "individual"]);
 
@@ -74,6 +83,12 @@ Deno.serve(async (req) => {
 
     if (data.action === "createOrder") {
       return await handleCreateOrder(data);
+    }
+    if (data.action === "sendOtp") {
+      return await handleSendOtp(data);
+    }
+    if (data.action === "verifyOtp") {
+      return await handleVerifyOtp(data);
     }
 
     formType = data.formType || "(missing)";
@@ -158,6 +173,134 @@ async function verifyPayment(orderId?: string, paymentId?: string, signature?: s
   return expected === signature;
 }
 
+// ---- Email OTP: send / verify ----------------------------------------------
+
+async function sha256Hex(text: string): Promise<string> {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function normalizeEmail(email?: string): string {
+  return String(email || "").trim().toLowerCase();
+}
+
+async function sendOtpEmail(email: string, code: string) {
+  if (!RESEND_API_KEY) return; // not configured — sendOtp still returns ok:false to the caller, see handleSendOtp
+  await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${RESEND_API_KEY}` },
+    body: JSON.stringify({
+      from: RESEND_FROM_EMAIL,
+      to: [email],
+      subject: `${code} is your REEV SAEINDIA verification code`,
+      html:
+        `<p>Your verification code for REEV SAEINDIA 4.0 registration is:</p>` +
+        `<p style="font-size:28px;font-weight:700;letter-spacing:4px;">${code}</p>` +
+        `<p>This code expires in 10 minutes. If you didn't request this, you can ignore this email.</p>`,
+    }),
+  });
+}
+
+// Team registration's captain-email "Verify" button -> POST { action:
+// "sendOtp", email }. Generates a 6-digit code, stores only its SHA-256
+// hash (never the code itself — same reasoning as never storing a
+// Razorpay secret client-side), emails it via Resend, and rate-limits
+// resends so the form can't be used to spam an arbitrary inbox.
+async function handleSendOtp(data: Record<string, any>) {
+  const email = normalizeEmail(data.email);
+  if (!email || !email.includes("@")) {
+    return jsonResponse({ ok: false, error: "Enter a valid email address first." });
+  }
+  if (!RESEND_API_KEY) {
+    return jsonResponse({ ok: false, error: "Email verification isn't connected yet — check back soon." });
+  }
+
+  // Cooldown: look at the most recent OTP row for this email, refuse a
+  // resend if it's too fresh.
+  const { data: recent } = await supabase
+    .from("email_otps")
+    .select("created_at")
+    .eq("email", email)
+    .eq("purpose", OTP_PURPOSE_TEAM)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (recent && Date.now() - new Date(recent.created_at).getTime() < OTP_RESEND_COOLDOWN_MS) {
+    return jsonResponse({ ok: false, error: "A code was just sent — please wait a moment before requesting another." });
+  }
+
+  const code = String(Math.floor(100000 + Math.random() * 900000)); // 6 digits, no leading-zero ambiguity
+  const codeHash = await sha256Hex(code);
+  const expiresAt = new Date(Date.now() + OTP_CODE_TTL_MS).toISOString();
+
+  const { error } = await supabase.from("email_otps").insert({
+    email,
+    purpose: OTP_PURPOSE_TEAM,
+    code_hash: codeHash,
+    expires_at: expiresAt,
+  });
+  if (error) return jsonResponse({ ok: false, error: "Could not send code — please try again." });
+
+  await sendOtpEmail(email, code);
+  return jsonResponse({ ok: true });
+}
+
+// "Confirm" button -> POST { action: "verifyOtp", email, code }. Checks
+// the most recent unverified, unexpired code for this email against its
+// hash, with a capped number of wrong guesses per code.
+async function handleVerifyOtp(data: Record<string, any>) {
+  const email = normalizeEmail(data.email);
+  const code = String(data.code || "").trim();
+  if (!email || !code) return jsonResponse({ ok: false, error: "Enter the code sent to your email." });
+
+  const { data: row, error } = await supabase
+    .from("email_otps")
+    .select("id, code_hash, attempts, verified, expires_at")
+    .eq("email", email)
+    .eq("purpose", OTP_PURPOSE_TEAM)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error || !row) return jsonResponse({ ok: false, error: "Request a new code first." });
+  if (row.verified) return jsonResponse({ ok: true }); // already verified — idempotent
+  if (new Date(row.expires_at).getTime() < Date.now()) {
+    return jsonResponse({ ok: false, error: "That code has expired — request a new one." });
+  }
+  if (row.attempts >= OTP_MAX_ATTEMPTS) {
+    return jsonResponse({ ok: false, error: "Too many incorrect attempts — request a new code." });
+  }
+
+  const codeHash = await sha256Hex(code);
+  if (codeHash !== row.code_hash) {
+    await supabase.from("email_otps").update({ attempts: row.attempts + 1 }).eq("id", row.id);
+    return jsonResponse({ ok: false, error: "That code isn't right — check and try again." });
+  }
+
+  await supabase.from("email_otps").update({ verified: true }).eq("id", row.id);
+  return jsonResponse({ ok: true });
+}
+
+// Server-side gate used by validateTeamRegistration below — the actual
+// enforcement. The frontend's "Verify" flow is just UX; this is what
+// makes it impossible to reach a real Razorpay order (let alone a written
+// registration) with an email nobody proved they control.
+async function isEmailVerified(email: string): Promise<boolean> {
+  if (!RESEND_API_KEY) return true; // verification isn't configured yet — don't block registration on an unfinished feature
+  const normalized = normalizeEmail(email);
+  const { data: row } = await supabase
+    .from("email_otps")
+    .select("verified, created_at")
+    .eq("email", normalized)
+    .eq("purpose", OTP_PURPOSE_TEAM)
+    .eq("verified", true)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (!row) return false;
+  return Date.now() - new Date(row.created_at).getTime() < OTP_VERIFIED_VALID_MS;
+}
+
 // ---- Submission handling ---------------------------------------------------
 
 type SubmitResult = { ok: true } | { ok: false; error: string };
@@ -220,6 +363,10 @@ async function validateTeamRegistration(formType: string, data: Record<string, a
     (!contactEmail ? "Missing required field: email" : null) ||
     (!contactPhone ? "Missing required field: phone" : null);
   if (err) return { ok: false, error: err };
+
+  if (!(await isEmailVerified(contactEmail))) {
+    return { ok: false, error: "Please verify the captain email (Verify button next to the email field) before continuing." };
+  }
 
   const used = await emailAlreadyUsed("team_registrations", "contact_email", contactEmail);
   if (typeof used === "object") return used; // lookup itself errored

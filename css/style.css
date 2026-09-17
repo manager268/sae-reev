@@ -617,6 +617,24 @@
   .advisor-block > label{display:block;margin-bottom:12px;}
   .reg-form .field[hidden]{display:none;} /* .reg-form .field's display:flex otherwise wins the tie over the UA [hidden] rule */
 
+  /* Captain-email OTP verification (js/email-otp.js) */
+  .otp-input-row{display:flex;gap:8px;}
+  .otp-input-row input{flex:1;min-width:0;}
+  .otp-send-btn{font-size:12.5px;padding:0 16px;white-space:nowrap;}
+  .otp-code-row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap;}
+  .otp-code-row[hidden]{display:none;} /* same UA-vs-author-stylesheet tie as .reg-form .field[hidden] above */
+  .otp-code-row input{width:120px;letter-spacing:2px;}
+  .otp-resend-btn{
+    background:none;border:none;font-family:var(--mono);font-size:11.5px;color:var(--steel);
+    text-decoration:underline;cursor:pointer;padding:0;
+  }
+  .otp-resend-btn:disabled{opacity:.5;cursor:not-allowed;text-decoration:none;}
+  .otp-status{font-family:var(--mono);font-size:12px;margin:4px 0 0;min-height:1em;}
+  .otp-status-pending{color:var(--steel);}
+  .otp-status-success{color:var(--orange-bright);}
+  .otp-status-error{color:#c0392b;}
+  .otp-field-verified .otp-input-row input{border-color:var(--orange-bright);}
+
   /* Repeatable team-member rows (Team form) */
   .member-section{margin-top:24px;padding-top:22px;border-top:1px solid var(--line-strong);}
   .member-section > label{font-family:var(--mono);font-size:12px;color:var(--steel);text-transform:uppercase;letter-spacing:.05em;}

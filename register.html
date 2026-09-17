@@ -155,9 +155,19 @@
               <label for="team-captain">Team captain name <span class="req">*</span></label>
               <input type="text" id="team-captain" name="captainName" required>
             </div>
-            <div class="field">
+            <div class="field" data-otp-field>
               <label for="team-email">Captain email <span class="req">*</span></label>
-              <input type="email" id="team-email" name="captainEmail" required>
+              <div class="otp-input-row">
+                <input type="email" id="team-email" name="captainEmail" required data-otp-email>
+                <button type="button" class="btn-ghost otp-send-btn" data-otp-send>Verify</button>
+              </div>
+              <div class="otp-code-row" data-otp-code-row hidden>
+                <input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" data-otp-code>
+                <button type="button" class="btn-ghost otp-send-btn" data-otp-confirm>Confirm</button>
+                <button type="button" class="otp-resend-btn" data-otp-resend hidden>Resend code</button>
+              </div>
+              <p class="otp-status" data-otp-status></p>
+              <input type="hidden" name="emailVerified" data-otp-verified-flag value="">
             </div>
             <div class="field">
               <label for="team-phone">Captain phone <span class="req">*</span></label>
@@ -513,6 +523,7 @@
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script src="js/main.js"></script>
 <script src="js/team-members.js"></script>
+<script src="js/email-otp.js"></script>
 <script src="js/team-registration-steps.js"></script>
 <script src="js/registration-form.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>

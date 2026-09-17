@@ -237,6 +237,50 @@ That's it — no frontend change, no new table. Every registration type
 maps its own "who to email" field internally (`contactInfoFor` in
 `registration-api/index.ts`).
 
+## Step 10 — Email OTP verification (Team registration)
+
+The Team form's captain email now has to be verified with a 6-digit code
+before the form will let you continue to Faculty Advisors (step 2) —
+closes the gap where anyone could previously type any email/phone into
+registration with nothing checking it was real.
+
+**Uses the same Resend setup as Step 9** — if you've already done Step 9,
+OTP emails work immediately, nothing further needed. If not:
+
+1. Do Step 9 above first (Resend account + `RESEND_API_KEY` secret +
+   redeploy). Until `RESEND_API_KEY` is set, the "Verify" button shows
+   "Email verification isn't connected yet" and — deliberately — the
+   server-side check in `isEmailVerified()` doesn't block registration
+   either, so an unfinished setup here never locks the whole form. Don't
+   leave it unset in production; it's a real gap until Step 9 is done.
+2. **SQL Editor → New query**, paste the entire contents of
+   [supabase/email_otp.sql](supabase/email_otp.sql), **Run**. Adds one new
+   table, `email_otps` — same RLS-with-zero-policies model as every other
+   table (see `schema.sql`'s header), only reachable through
+   `registration-api`'s `sendOtp`/`verifyOtp` actions.
+3. Redeploy the function (it already has the new code from this change):
+   ```
+   supabase functions deploy registration-api
+   ```
+
+**What it does**: "Verify" next to the captain email sends a 6-digit code
+(valid 10 minutes, 5 wrong guesses allowed, 45-second resend cooldown) via
+Resend; "Confirm" checks it and marks the field verified. The real
+enforcement is server-side — `isEmailVerified()` in
+`registration-api/index.ts`, called from `validateTeamRegistration` (so it
+gates both the Razorpay order and the final write) — the frontend
+"Verify"/"Confirm" flow in `js/email-otp.js` is UX only and can't be relied
+on by itself. Codes are stored as a SHA-256 hash, never in plaintext, same
+reasoning as never storing a Razorpay secret client-side.
+
+**Scope, for now**: Team registration's captain email only (the form that
+takes payment). The other 8 forms (Individual, Judge, Mentor, SME,
+Student Volunteer, the two Phase 1 paths) are untouched — extending this
+to them means adding the same `data-otp-field` markup block to their
+`<form>` in `register.html`/`index.html` and giving `isEmailVerified()` a
+call in their own validate function, same pattern as
+`validateTeamRegistration`.
+
 ## Local development note
 
 `supabase/functions/registration-api/index.ts` is a Deno Edge Function —

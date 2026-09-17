@@ -19,6 +19,11 @@
     <input type="radio" name="teamStatus" value="previous" data-team-status>
     <div data-edition-field hidden><input name="edition"></div>
 
+  Next is also gated on form._emailVerified (set by js/email-otp.js once
+  the captain email's OTP is confirmed) — same idea as the :invalid check
+  below, just for a check native HTML can't express. See email-otp.js's
+  header for why this is UX-only, not the real enforcement.
+
   Validation split: clicking Next only checks step 1's own fields
   (:invalid, scoped to that step's container) — never the whole form. This
   avoids the browser's "can't reportValidity() on a hidden field" error
@@ -48,6 +53,19 @@
         if (invalid) {
           invalid.reportValidity();
           invalid.focus();
+          return;
+        }
+        // Email OTP verification (js/email-otp.js) gates step 2 the same
+        // way native :invalid does above — this is UX only, the actual
+        // enforcement is server-side (isEmailVerified in registration-api).
+        if (!form._emailVerified) {
+          const otpStatus = step1.querySelector('[data-otp-status]');
+          const otpEmail = step1.querySelector('[data-otp-email]');
+          if (otpStatus) {
+            otpStatus.textContent = 'Verify the captain email before continuing.';
+            otpStatus.className = 'otp-status otp-status-error';
+          }
+          if (otpEmail) otpEmail.scrollIntoView({ behavior: 'smooth', block: 'center' });
           return;
         }
         goToStep(2);
