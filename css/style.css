@@ -646,6 +646,20 @@
     .member-row{grid-template-columns:1fr 1fr;}
     .member-remove{grid-column:1 / -1;justify-self:end;width:auto;padding:6px 14px;}
   }
+  /* Email OTP row injected under the email field by js/registration-form.js */
+  .otp-box{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:8px;}
+  .otp-entry{display:inline-flex;gap:8px;align-items:center;}
+  .otp-entry[hidden]{display:none;}
+  .reg-form .otp-code{width:9.5em;letter-spacing:.2em;text-align:center;padding:8px 10px;}
+  .otp-send,.otp-verify{
+    background:none;border:1px solid var(--line-strong);color:var(--steel);border-radius:3px;
+    padding:8px 14px;font-family:var(--mono);font-size:12.5px;cursor:pointer;
+  }
+  .otp-send:hover:not(:disabled),.otp-verify:hover:not(:disabled){border-color:var(--orange-bright);color:var(--orange-bright);}
+  .otp-send:disabled,.otp-verify:disabled{opacity:.5;cursor:not-allowed;}
+  .otp-msg{font-family:var(--mono);font-size:12px;color:var(--steel);}
+  .otp-msg-success{color:var(--orange-bright);}
+  .otp-msg-error{color:#c0392b;}
   .form-status{font-family:var(--mono);font-size:12.5px;margin:0;}
   .form-status-locked{color:var(--steel);}
   .form-status-pending{color:var(--steel);}

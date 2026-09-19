@@ -48,6 +48,11 @@ window.REGISTRATION_CONFIG = {
   opensAtLabel: "25 Aug 2026",
   supabaseUrl: "https://ykgisvvjsxvuqqwjcjjh.supabase.co",
   supabaseAnonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlrZ2lzdnZqc3h2dXFxd2pjampoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc0OTY5NjksImV4cCI6MjEwMzA3Mjk2OX0.l8EMwrUxvUnzv43MaHoTp3Qmhs4G4g0lsaE0YSVqiNo",
+  // Email OTP: when true, every form asks the visitor to verify their email
+  // with a code before it will submit. Leave false until the Edge Function
+  // has the OTP secrets set and supabase/email_otp.sql has been run
+  // (see SUPABASE_SETUP.md).
+  emailOtp: false,
   razorpay: {
     keyId: "rzp_live_TTv5uvTl5ulaR4"
   }

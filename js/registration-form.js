@@ -66,6 +66,10 @@
 
   const PAID_FORM_TYPES = ['team', 'phase1PrevTeam', 'phase1NewTeam', 'individual'];
 
+  // ?otp=1 in the URL turns the OTP UI on for testing a preview deploy while
+  // the site-wide default in REGISTRATION_CONFIG.emailOtp is still false.
+  const otpEnabled = !!cfg.emailOtp || /[?&]otp=1(&|$)/.test(window.location.search);
+
   const isOpen = Date.now() >= new Date(cfg.opensAt).getTime();
   const backendReady = !!(cfg.supabaseUrl && cfg.supabaseAnonKey);
   const functionUrl = backendReady ? `${cfg.supabaseUrl.replace(/\/+$/, '')}/functions/v1/registration-api` : '';
@@ -117,6 +121,7 @@
           setStatus(form, 'Thanks — you’re registered. We’ll be in touch.', 'success');
           form.reset();
           delete form._verifiedPayment;
+          if (form._otpReset) form._otpReset();
         } else {
           setStatus(form, (res && res.error) || 'Something went wrong — please try again.', 'error');
           if (submitBtn) submitBtn.disabled = false;
@@ -126,6 +131,109 @@
         setStatus(form, 'Network error — please try again in a moment.', 'error');
         if (submitBtn) submitBtn.disabled = false;
       });
+  }
+
+  // EMAIL OTP (only when REGISTRATION_CONFIG.emailOtp is true, or ?otp=1 is in the URL): injects a
+  // "Send code / enter code / Verify" row under the form's primary email
+  // field (captainEmail or email). Verifying stores a signed token on
+  // form._otp; the submit handler below refuses to proceed without a token
+  // for the current email and sends it as data.otpToken, which the Edge
+  // Function checks again server-side (never trust this client check alone).
+  function setupEmailOtp(form) {
+    const emailInput = form.querySelector('input[name="captainEmail"], input[name="email"]');
+    if (!emailInput) return;
+    const field = emailInput.closest('.field') || emailInput.parentElement;
+
+    const box = document.createElement('div');
+    box.className = 'otp-box';
+    box.innerHTML =
+      '<button type="button" class="otp-send">Verify email</button>' +
+      '<span class="otp-entry" hidden>' +
+      '<input type="text" class="otp-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" aria-label="Email verification code">' +
+      '<button type="button" class="otp-verify">Confirm</button>' +
+      '</span>' +
+      '<span class="otp-msg" role="status"></span>';
+    field.appendChild(box);
+
+    const sendBtn = box.querySelector('.otp-send');
+    const entry = box.querySelector('.otp-entry');
+    const codeInput = box.querySelector('.otp-code');
+    const verifyBtn = box.querySelector('.otp-verify');
+    const msg = box.querySelector('.otp-msg');
+    const normalized = () => emailInput.value.trim().toLowerCase();
+
+    function say(text, kind) {
+      msg.textContent = text;
+      msg.className = 'otp-msg' + (kind ? ' otp-msg-' + kind : '');
+    }
+
+    function reset() {
+      form._otp = null;
+      entry.hidden = true;
+      codeInput.value = '';
+      sendBtn.hidden = false;
+      sendBtn.disabled = false;
+      sendBtn.textContent = 'Verify email';
+      say('');
+    }
+
+    emailInput.addEventListener('input', () => {
+      if (form._otp || !entry.hidden) reset();
+    });
+
+    sendBtn.addEventListener('click', () => {
+      if (!emailInput.checkValidity() || !emailInput.value.trim()) {
+        emailInput.reportValidity();
+        return;
+      }
+      sendBtn.disabled = true;
+      say('Sending code…', 'pending');
+      callBackend({ action: 'sendOtp', email: normalized() })
+        .then((res) => {
+          if (res && res.ok) {
+            entry.hidden = false;
+            sendBtn.textContent = 'Resend code';
+            say('Code sent — check your inbox (and spam). It expires in 10 minutes.', 'pending');
+            codeInput.focus();
+            setTimeout(() => { sendBtn.disabled = false; }, 60000);
+          } else {
+            say((res && res.error) || 'Could not send the code — please try again.', 'error');
+            sendBtn.disabled = false;
+          }
+        })
+        .catch(() => {
+          say('Network error — please try again.', 'error');
+          sendBtn.disabled = false;
+        });
+    });
+
+    codeInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        verifyBtn.click();
+      }
+    });
+
+    verifyBtn.addEventListener('click', () => {
+      verifyBtn.disabled = true;
+      callBackend({ action: 'verifyOtp', email: normalized(), code: codeInput.value.trim() })
+        .then((res) => {
+          if (res && res.ok && res.otpToken) {
+            form._otp = { email: normalized(), token: res.otpToken };
+            entry.hidden = true;
+            sendBtn.hidden = true;
+            say('Email verified ✓', 'success');
+          } else {
+            say((res && res.error) || 'Could not verify the code — please try again.', 'error');
+          }
+        })
+        .catch(() => say('Network error — please try again.', 'error'))
+        .then(() => { verifyBtn.disabled = false; });
+    });
+
+    form._otpReset = reset;
+    form._otpEmailInput = emailInput;
+    form._otpNormalized = normalized;
   }
 
   function handlePaidSubmit(form, data, submitBtn) {
@@ -219,14 +327,21 @@
 
     const formType = form.dataset.regForm;
     const isPaid = PAID_FORM_TYPES.indexOf(formType) !== -1;
+    if (otpEnabled) setupEmailOtp(form);
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (!form.reportValidity()) return;
 
+      if (form._otpReset && !(form._otp && form._otp.email === form._otpNormalized())) {
+        setStatus(form, 'Please verify your email first — use the “Verify email” button under the email field.', 'error');
+        return;
+      }
+
       const submitBtn = form.querySelector('button[type="submit"]');
       const data = Object.fromEntries(new FormData(form).entries());
       data.formType = formType;
+      if (form._otp) data.otpToken = form._otp.token;
 
       // TEAM STATUS -> formType: the Team form's "New team" / "Previously
       // participated team" choice (see js/team-registration-steps.js)

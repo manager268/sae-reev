@@ -237,6 +237,51 @@ That's it — no frontend change, no new table. Every registration type
 maps its own "who to email" field internally (`contactInfoFor` in
 `registration-api/index.ts`).
 
+## Step 10 — Email OTP verification
+
+Every form can require the registrant to prove they own the email address
+before submitting: they click **Verify email**, get a 6-digit code by email,
+and enter it. Without this the email is stored exactly as typed.
+
+**Prerequisite: a verified sending domain in Resend.** Unlike Step 9, this
+is *not* cosmetic. Resend's shared `onboarding@resend.dev` sender only
+delivers to the email address of your own Resend account, so codes would
+never reach registrants. In Resend → **Domains**, add and verify a domain
+you control (e.g. `saeibs.org` or a subdomain such as `mail.saeibs.org`),
+then set `RESEND_FROM_EMAIL` as shown in Step 9. This also makes the Step 9
+confirmation emails reach everyone.
+
+Roll out in this order so nothing on the live site breaks midway:
+
+1. **Table.** SQL Editor → run `supabase/email_otp.sql` (safe to re-run).
+2. **Secrets.**
+   ```
+   supabase secrets set OTP_SIGNING_SECRET=<a long random string>
+   ```
+   Generate one with `openssl rand -hex 32`. Keep it out of git and chat.
+   Leave `REQUIRE_EMAIL_OTP` unset for now.
+3. **Deploy the function** (`supabase functions deploy registration-api`).
+   With `REQUIRE_EMAIL_OTP` unset the function accepts the new
+   `sendOtp`/`verifyOtp` actions but still accepts submissions without a
+   token, so the current live site keeps working unchanged.
+4. **Test on a preview deploy** by opening any registration page with
+   `?otp=1` on the end of the URL (e.g. `.../register.html?otp=1`). That
+   shows the Verify email buttons without changing the live default. Send a
+   code to a real inbox, verify, and complete a registration in Razorpay
+   test mode. When happy, set `emailOtp: true` in
+   `assets/data/registration.js` and merge to `main`.
+5. **Enforce.** `supabase secrets set REQUIRE_EMAIL_OTP=true`. From then on
+   the function rejects any `createOrder` or submission without a valid
+   token, so nobody can bypass the form and post directly.
+
+Limits (constants at the top of the "Email OTP" section in `index.ts`): a
+code expires after 10 minutes, allows 5 wrong attempts, a new code can be
+requested once a minute and at most 5 times per hour per address. After
+verifying, the token lasts 2 hours, enough to pay and retry.
+
+Rolling back is one command: `supabase secrets unset REQUIRE_EMAIL_OTP`
+(and set `emailOtp: false` on the site to hide the buttons).
+
 ## Local development note
 
 `supabase/functions/registration-api/index.ts` is a Deno Edge Function —

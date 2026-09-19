@@ -10,6 +10,9 @@
 //   RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET
 //   RESEND_API_KEY (optional — confirmation emails are skipped, not broken,
 //   if this isn't set; see sendConfirmationEmail below)
+//   OTP_SIGNING_SECRET, REQUIRE_EMAIL_OTP (email verification — see the
+//   "Email OTP" section below and supabase/email_otp.sql; enforcement stays
+//   OFF until REQUIRE_EMAIL_OTP is exactly "true")
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided automatically by
 // the Supabase runtime — you don't set those yourself.
 
@@ -21,6 +24,8 @@ const RAZORPAY_KEY_ID = Deno.env.get("RAZORPAY_KEY_ID") ?? "";
 const RAZORPAY_KEY_SECRET = Deno.env.get("RAZORPAY_KEY_SECRET") ?? "";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY") ?? "";
 const RESEND_FROM_EMAIL = Deno.env.get("RESEND_FROM_EMAIL") ?? "REEV SAEINDIA <onboarding@resend.dev>";
+const OTP_SIGNING_SECRET = Deno.env.get("OTP_SIGNING_SECRET") ?? "";
+const REQUIRE_EMAIL_OTP = Deno.env.get("REQUIRE_EMAIL_OTP") === "true";
 
 // The amounts actually charged. The "₹20,000"/"₹2,000" text on the site is
 // just a label — these constants are the only thing that decides what gets
@@ -72,6 +77,15 @@ Deno.serve(async (req) => {
       return jsonResponse({ ok: true });
     }
 
+    if (data.action === "sendOtp") return await handleSendOtp(data);
+    if (data.action === "verifyOtp") return await handleVerifyOtp(data);
+
+    const otpFailure = await checkEmailOtp(data);
+    if (otpFailure) {
+      await logAttempt(data.formType || data.action || "(unknown)", data, "BLOCKED", "Email not verified");
+      return jsonResponse(otpFailure);
+    }
+
     if (data.action === "createOrder") {
       return await handleCreateOrder(data);
     }
@@ -102,6 +116,161 @@ Deno.serve(async (req) => {
     return jsonResponse({ ok: false, error: String(err) });
   }
 });
+
+// ---- Email OTP ---------------------------------------------------------------
+// Flow: the form calls sendOtp (emails a 6-digit code), then verifyOtp (checks
+// it and returns a signed, email-bound otpToken). Every createOrder and every
+// final submission must then carry that token, checked by checkEmailOtp.
+// Nothing is enforced until REQUIRE_EMAIL_OTP="true", so this can be deployed
+// ahead of the site change without affecting live registrations.
+
+const OTP_TTL_MS = 10 * 60 * 1000;
+const OTP_TOKEN_TTL_MS = 2 * 60 * 60 * 1000; // long enough to cover paying and a retry
+const OTP_MAX_ATTEMPTS = 5;
+const OTP_RESEND_COOLDOWN_MS = 60 * 1000;
+const OTP_MAX_SENDS_PER_HOUR = 5;
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function normalizeEmail(v: unknown): string {
+  return String(v ?? "").trim().toLowerCase();
+}
+
+// The address a submission is registering under, whichever field the form uses.
+function otpEmailFor(data: Record<string, any>): string {
+  return normalizeEmail(data.captainEmail || data.email || data.contactEmail);
+}
+
+async function hmacHex(message: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(OTP_SIGNING_SECRET),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(message));
+  return Array.from(new Uint8Array(sig)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function safeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+// Token = "<expiry-ms>.<HMAC(otp-token|email|expiry)>". The email isn't in the
+// token; it's bound through the signature, so a token only validates for the
+// exact address it was issued to.
+async function issueOtpToken(email: string): Promise<string> {
+  const exp = Date.now() + OTP_TOKEN_TTL_MS;
+  return `${exp}.${await hmacHex(`otp-token|${email}|${exp}`)}`;
+}
+
+async function otpTokenValidFor(token: unknown, email: string): Promise<boolean> {
+  if (typeof token !== "string" || !email || !OTP_SIGNING_SECRET) return false;
+  const [exp, sig] = token.split(".");
+  if (!exp || !sig || !(Number(exp) > Date.now())) return false;
+  return safeEqual(await hmacHex(`otp-token|${email}|${exp}`), sig);
+}
+
+// Returns a failure result when verification is required and missing/invalid,
+// otherwise null. Applied to every createOrder and every submission.
+async function checkEmailOtp(data: Record<string, any>): Promise<{ ok: false; error: string } | null> {
+  if (!REQUIRE_EMAIL_OTP) return null;
+  if (await otpTokenValidFor(data.otpToken, otpEmailFor(data))) return null;
+  return { ok: false, error: "Please verify your email address with the code we send you before submitting." };
+}
+
+async function handleSendOtp(data: Record<string, any>) {
+  if (!OTP_SIGNING_SECRET || !RESEND_API_KEY) {
+    return jsonResponse({ ok: false, error: "Email verification isn’t available right now — please try again shortly." });
+  }
+  const email = normalizeEmail(data.email);
+  if (!EMAIL_RE.test(email)) return jsonResponse({ ok: false, error: "Enter a valid email address first." });
+
+  const hourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+  const { data: recent, error: recentErr } = await supabase
+    .from("email_otps")
+    .select("created_at")
+    .eq("email", email)
+    .gte("created_at", hourAgo)
+    .order("created_at", { ascending: false });
+  if (recentErr) return jsonResponse({ ok: false, error: "Could not send a code — please try again." });
+  if (recent && recent.length >= OTP_MAX_SENDS_PER_HOUR) {
+    return jsonResponse({ ok: false, error: "Too many codes requested for this email. Please try again in an hour." });
+  }
+  if (recent && recent.length && Date.now() - new Date(recent[0].created_at).getTime() < OTP_RESEND_COOLDOWN_MS) {
+    return jsonResponse({ ok: false, error: "A code was just sent — please wait a minute before requesting another." });
+  }
+
+  const buf = new Uint32Array(1);
+  crypto.getRandomValues(buf);
+  const code = String(buf[0] % 1000000).padStart(6, "0");
+
+  const { error: insertErr } = await supabase.from("email_otps").insert({
+    email,
+    code_hash: await hmacHex(`${email}|${code}`),
+    expires_at: new Date(Date.now() + OTP_TTL_MS).toISOString(),
+  });
+  if (insertErr) return jsonResponse({ ok: false, error: "Could not send a code — please try again." });
+
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${RESEND_API_KEY}` },
+      body: JSON.stringify({
+        from: RESEND_FROM_EMAIL,
+        to: [email],
+        subject: `Your REEV SAEINDIA 4.0 verification code: ${code}`,
+        html:
+          `<p>Your verification code for the REEV SAEINDIA 4.0 registration form is:</p>` +
+          `<p style="font-size:24px;letter-spacing:4px"><strong>${code}</strong></p>` +
+          `<p>It expires in 10 minutes. If you didn’t request it, you can ignore this email.</p>` +
+          `<p>— REEV SAEINDIA, Bengaluru Section</p>`,
+      }),
+    });
+    if (!res.ok) throw new Error(`Resend ${res.status}`);
+  } catch (err) {
+    await logAttempt("sendOtp", { email }, "ERROR", String(err));
+    return jsonResponse({ ok: false, error: "We couldn’t email that address — please check it and try again." });
+  }
+  return jsonResponse({ ok: true });
+}
+
+async function handleVerifyOtp(data: Record<string, any>) {
+  if (!OTP_SIGNING_SECRET) return jsonResponse({ ok: false, error: "Email verification isn’t available right now." });
+  const email = normalizeEmail(data.email);
+  const code = String(data.code ?? "").trim();
+  if (!EMAIL_RE.test(email) || !/^\d{6}$/.test(code)) {
+    return jsonResponse({ ok: false, error: "Enter the 6-digit code from the email." });
+  }
+
+  const { data: rows, error } = await supabase
+    .from("email_otps")
+    .select("id, code_hash, attempts")
+    .eq("email", email)
+    .eq("consumed", false)
+    .gt("expires_at", new Date().toISOString())
+    .order("created_at", { ascending: false })
+    .limit(1);
+  if (error) return jsonResponse({ ok: false, error: "Could not verify the code — please try again." });
+  const row = rows?.[0];
+  if (!row) return jsonResponse({ ok: false, error: "That code has expired — please request a new one." });
+  if (row.attempts >= OTP_MAX_ATTEMPTS) {
+    return jsonResponse({ ok: false, error: "Too many incorrect attempts — please request a new code." });
+  }
+
+  await supabase.from("email_otps").update({ attempts: row.attempts + 1 }).eq("id", row.id);
+
+  if (!safeEqual(await hmacHex(`${email}|${code}`), row.code_hash)) {
+    return jsonResponse({ ok: false, error: "That code isn’t right — please check it and try again." });
+  }
+
+  await supabase.from("email_otps").update({ consumed: true }).eq("id", row.id);
+  return jsonResponse({ ok: true, otpToken: await issueOtpToken(email) });
+}
 
 // ---- Razorpay order creation ----------------------------------------------
 
