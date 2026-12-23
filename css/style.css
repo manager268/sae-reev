@@ -1036,3 +1036,4 @@
 @keyframes waPulse{0%{box-shadow:0 0 0 0 rgba(37,211,102,.55);}70%{box-shadow:0 0 0 16px rgba(37,211,102,0);}100%{box-shadow:0 0 0 0 rgba(37,211,102,0);}}
 @media (max-width:640px){.wa-float{width:56px;padding:0;justify-content:center;right:18px;bottom:18px;}.wa-float span{display:none;}.to-top{right:23px;bottom:86px;}}
 @media (prefers-reduced-motion:reduce){.wa-float::before{animation:none;}}
+.pay-card .pay-deadline{display:inline-block;font-size:13.5px;color:#14804a;background:rgba(34,179,104,.12);padding:6px 12px;border-radius:6px;margin:-4px 0 14px;}
