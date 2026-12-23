@@ -675,7 +675,7 @@
 
   /* ============ BACK-TO-TOP BUTTON ============ */
   .to-top{
-    position:fixed;right:28px;bottom:28px;width:46px;height:46px;border-radius:50%;
+    position:fixed;right:28px;bottom:96px;width:46px;height:46px;border-radius:50%;
     background:var(--orange);color:var(--paper);border:1px solid var(--orange);
     display:flex;align-items:center;justify-content:center;z-index:70;cursor:pointer;
     box-shadow:0 10px 26px rgba(20,16,12,.28);opacity:0;pointer-events:none;transition:opacity .25s, transform .25s;
@@ -1025,3 +1025,14 @@
     .stat-grid{grid-template-columns:1fr;}
     .admin-modal-panel{padding:26px;}
   }
+
+/* ============ FLOATING WHATSAPP BUTTON ============ */
+.wa-float{position:fixed;right:24px;bottom:24px;z-index:80;display:flex;align-items:center;gap:10px;
+  height:56px;padding:0 22px 0 16px;border-radius:30px;background:#25D366;color:#fff;text-decoration:none;
+  font-family:var(--body);font-weight:600;font-size:14.5px;box-shadow:0 12px 28px -8px rgba(37,211,102,.6);
+  transition:transform .25s var(--ease-out-expo),box-shadow .25s;}
+.wa-float:hover{transform:translateY(-3px);box-shadow:0 16px 34px -8px rgba(37,211,102,.75);color:#fff;}
+.wa-float::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 0 rgba(37,211,102,.55);animation:waPulse 2.4s infinite;}
+@keyframes waPulse{0%{box-shadow:0 0 0 0 rgba(37,211,102,.55);}70%{box-shadow:0 0 0 16px rgba(37,211,102,0);}100%{box-shadow:0 0 0 0 rgba(37,211,102,0);}}
+@media (max-width:640px){.wa-float{width:56px;padding:0;justify-content:center;right:18px;bottom:18px;}.wa-float span{display:none;}.to-top{right:23px;bottom:86px;}}
+@media (prefers-reduced-motion:reduce){.wa-float::before{animation:none;}}
