@@ -745,6 +745,27 @@
   .pay-help{font-size:13px;color:var(--steel);margin-top:16px;}
   .pay-help a{color:var(--orange-bright);}
   @media (max-width:760px){.pay-card{grid-template-columns:1fr;padding:24px;}.pay-steps{border-left:none;border-top:1px solid var(--line);padding:22px 0 0;}}
+  /* ============ REGISTERED TEAMS ============ */
+  .team-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
+  .team-card{position:relative;padding:24px 22px;border:1px solid var(--line);border-radius:10px;background:var(--panel);transition:transform .2s var(--ease-out-expo),border-color .2s;}
+  .team-card:hover{transform:translateY(-3px);border-color:var(--orange-bright);}
+  .team-card .tc-no{position:absolute;top:16px;right:18px;font-family:var(--mono);font-size:12px;color:var(--orange-bright);}
+  .team-card h3{font-family:var(--display);font-weight:600;font-size:19px;margin:0 0 10px;padding-right:28px;}
+  .team-card .tc-college{color:var(--ink);font-size:14px;line-height:1.5;margin:0 0 6px;}
+  .team-card .tc-city{color:var(--steel);font-size:13px;margin:0;}
+  @media (max-width:980px){.team-grid{grid-template-columns:repeat(2,1fr);}}
+  @media (max-width:560px){.team-grid{grid-template-columns:1fr;}}
+  /* ============ FAQ ============ */
+  .faq-list{max-width:860px;margin:0 auto;border-top:1px solid var(--line);}
+  .faq-item{border-bottom:1px solid var(--line);}
+  .faq-item summary{cursor:pointer;list-style:none;padding:20px 40px 20px 4px;position:relative;font-weight:600;font-size:16px;color:var(--ink);}
+  .faq-item summary::-webkit-details-marker{display:none;}
+  .faq-item summary::after{content:"+";position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:22px;font-weight:400;color:var(--orange-bright);transition:transform .2s;}
+  .faq-item[open] summary::after{transform:translateY(-50%) rotate(45deg);}
+  .faq-item .faq-a{padding:0 40px 20px 4px;}
+  .faq-item .faq-a p{color:var(--steel);font-size:15px;line-height:1.7;margin:0;}
+  .faq-item a,.faq-more a{color:var(--orange-bright);}
+  .faq-more{text-align:center;color:var(--steel);font-size:14px;margin-top:26px;}
   /* ============ SESSION SCHEDULE TABLE ============ */
   .session-table td:nth-child(4){white-space:nowrap;}
   .session-table .st-done{color:var(--green, #1a9e5c);font-weight:600;}
