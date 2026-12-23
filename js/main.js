@@ -119,7 +119,7 @@ if (menuBtn && mobileNav) {
 }
 
 (function () {
-  const target = new Date('2026-09-10T23:59:59+05:30').getTime();
+  const target = new Date('2027-03-01T00:00:00+05:30').getTime();
   const els = {
     d: document.getElementById('cd-days'),
     h: document.getElementById('cd-hours'),

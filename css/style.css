@@ -714,6 +714,28 @@
   .logo-row .logo-tile--matlab img{height:32px;}
   .logo-row .logo-tile--matlab span{font-family:var(--telemetry);font-weight:700;font-size:21px;color:#0076A8;letter-spacing:.01em;}
 
+  /* ============ PARTNERS 2026-27 BLOCK ============ */
+  .partner-head{text-align:center;margin-bottom:30px;}
+  .partner-head .sec-tag{display:inline-block;}
+  .partner-head h2{font-family:var(--display);font-weight:600;font-size:clamp(23px,3vw,30px);margin-top:6px;}
+  .partner-feature{
+    display:flex;align-items:center;gap:34px;max-width:820px;margin:0 auto 50px;
+    padding:28px 34px;border:1px solid var(--line);border-radius:10px;background:var(--panel);
+  }
+  .partner-feature .pf-logo{flex:0 0 auto;padding-right:34px;border-right:1px solid var(--line);}
+  .partner-feature .pf-logo img{height:44px;width:auto;display:block;}
+  .partner-feature .pf-tier{display:block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--orange-bright);margin-bottom:8px;}
+  .partner-feature p{color:var(--steel);font-size:15px;margin:0;line-height:1.6;}
+  .partner-subhead{text-align:center;font-family:var(--mono);font-size:11px;color:var(--steel);text-transform:uppercase;letter-spacing:.12em;margin-bottom:26px;}
+  @media (max-width:640px){
+    .partner-feature{flex-direction:column;text-align:center;gap:18px;padding:24px;}
+    .partner-feature .pf-logo{padding:0 0 18px;border-right:none;border-bottom:1px solid var(--line);}
+  }
+  /* ============ SESSION SCHEDULE TABLE ============ */
+  .session-table td:nth-child(4){white-space:nowrap;}
+  .session-table .st-done{color:var(--green, #1a9e5c);font-weight:600;}
+  .session-table .st-tba{color:var(--steel);font-style:italic;}
+
   /* ============ HOME PAGE OPENING HERO ============ */
   /* Full-bleed slide carousel, big overlaid title, dot indicators — nav sits above, all the
      practical info (register CTA, edition spec) moved to the .hero-quickbar right below it. */
