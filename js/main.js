@@ -119,7 +119,17 @@ if (menuBtn && mobileNav) {
 }
 
 (function () {
-  const target = new Date('2027-01-31T23:59:59+05:30').getTime();
+  // Phase 1 closes 31 Jan 2027; after that the strip switches to Phase 2 (1 Feb – 31 Mar 2027).
+  const PHASE1_END = new Date('2027-01-31T23:59:59+05:30').getTime();
+  const PHASE2_END = new Date('2027-03-31T23:59:59+05:30').getTime();
+  const inPhase2 = Date.now() > PHASE1_END;
+  const target = inPhase2 ? PHASE2_END : PHASE1_END;
+  const label = document.querySelector('.countdown-strip .cs-label');
+  if (label && inPhase2) {
+    label.textContent = Date.now() > PHASE2_END
+      ? 'REEV 4.0 registration is closed · Season 2026–27 in progress'
+      : 'Phase 2 registration closes 31 Mar 2027 · Register your team now';
+  }
   const els = {
     d: document.getElementById('cd-days'),
     h: document.getElementById('cd-hours'),
