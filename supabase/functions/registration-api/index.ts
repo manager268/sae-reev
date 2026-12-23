@@ -22,10 +22,10 @@ const RAZORPAY_KEY_SECRET = Deno.env.get("RAZORPAY_KEY_SECRET") ?? "";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY") ?? "";
 const RESEND_FROM_EMAIL = Deno.env.get("RESEND_FROM_EMAIL") ?? "REEV SAEINDIA <onboarding@resend.dev>";
 
-// The amounts actually charged. The "₹20,000"/"₹2,000" text on the site is
+// The amounts actually charged. The "₹20,000 + GST"/"₹2,000" text on the site is
 // just a label — these constants are the only thing that decides what gets
 // billed, exactly like TEAM_FEE_PAISE did in the old Code.gs.
-const TEAM_FEE_PAISE = 2000000; // ₹20,000
+const TEAM_FEE_PAISE = 2360000; // ₹23,600 = ₹20,000 + 18% GST
 const INDIVIDUAL_FEE_PAISE = 200000; // ₹2,000
 
 const PAID_FORM_TYPES = new Set(["team", "phase1PrevTeam", "phase1NewTeam", "individual"]);

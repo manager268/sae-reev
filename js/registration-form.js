@@ -27,7 +27,7 @@
 
   PAYMENT (Team, Phase1 Previously-Participated-Team, Phase1 New-Team, Individual):
     These form types (PAID_FORM_TYPES below) collect a registration fee via
-    Razorpay before their data is ever written to the database — ₹20,000
+    Razorpay before their data is ever written to the database — ₹23,600 (₹20,000 + 18% GST)
     for the three team paths, ₹2,000 for Individual (the exact amount is
     always decided server-side, see point 1 below):
       1. Submit click -> ask the backend to create a Razorpay order (the
