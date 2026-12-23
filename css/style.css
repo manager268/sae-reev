@@ -731,6 +731,20 @@
     .partner-feature{flex-direction:column;text-align:center;gap:18px;padding:24px;}
     .partner-feature .pf-logo{padding:0 0 18px;border-right:none;border-bottom:1px solid var(--line);}
   }
+  /* ============ RAZORPAY REGISTRATION CARD ============ */
+  .pay-card{display:grid;grid-template-columns:1.4fr 1fr;gap:34px;padding:32px 36px;border:1px solid var(--line);border-radius:10px;background:var(--panel);max-width:980px;}
+  .pay-card .pay-tier{display:block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--orange-bright);margin-bottom:8px;}
+  .pay-card h3{font-family:var(--display);font-weight:600;font-size:22px;margin-bottom:12px;}
+  .pay-card .pay-fee{font-size:15px;color:var(--steel);margin-bottom:14px;}
+  .pay-card .pay-fee strong{font-size:26px;color:var(--ink);font-family:var(--display);}
+  .pay-card .pay-fee span{display:block;font-size:13px;margin-top:2px;}
+  .pay-card p{color:var(--steel);font-size:14.5px;line-height:1.65;margin-bottom:20px;}
+  .pay-steps{list-style:none;margin:0;padding:0 0 0 30px;border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;gap:18px;}
+  .pay-steps li{display:flex;gap:12px;align-items:flex-start;font-size:14px;color:var(--steel);}
+  .pay-steps li span{flex:0 0 26px;height:26px;border-radius:50%;border:1px solid var(--orange-bright);color:var(--orange-bright);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;}
+  .pay-help{font-size:13px;color:var(--steel);margin-top:16px;}
+  .pay-help a{color:var(--orange-bright);}
+  @media (max-width:760px){.pay-card{grid-template-columns:1fr;padding:24px;}.pay-steps{border-left:none;border-top:1px solid var(--line);padding:22px 0 0;}}
   /* ============ SESSION SCHEDULE TABLE ============ */
   .session-table td:nth-child(4){white-space:nowrap;}
   .session-table .st-done{color:var(--green, #1a9e5c);font-weight:600;}

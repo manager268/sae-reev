@@ -134,117 +134,21 @@
         </div>
       </div>
 
-      <form class="reg-form reveal" data-reg-form="team">
-        <div style="position:absolute;left:-9999px;top:-9999px;" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-        <div class="step-indicator">
-          <span class="step-dot active" data-step-dot="1">1. Team details</span>
-          <span class="step-dot" data-step-dot="2">2. Faculty advisors</span>
+      <div class="pay-card reveal">
+        <div class="pay-card-main">
+          <span class="pay-tier">Team registration</span>
+          <h3>College team — REEV 4.0, Phase 1</h3>
+          <div class="pay-fee"><strong>₹20,000</strong> + 18% GST <span>= ₹23,600 total</span></div>
+          <p>Registration and payment are completed on our secure Razorpay page. You will be asked for your team name, college, captain, faculty advisor and the full list of participants. A payment receipt is emailed to you immediately, and the programme office confirms your registration by email.</p>
+          <a href="https://rzp.io/rzp/V7by1fh9" class="btn-primary" target="_blank" rel="noopener">Register &amp; pay on Razorpay ↗</a>
         </div>
-
-        <div class="form-step" data-form-step="1">
-          <div class="form-grid">
-            <div class="field field-wide">
-              <label for="team-college">College / Institution name <span class="req">*</span></label>
-              <input type="text" id="team-college" name="collegeName" required>
-            </div>
-            <div class="field">
-              <label for="team-name">Team name <span class="req">*</span></label>
-              <input type="text" id="team-name" name="teamName" required>
-            </div>
-            <div class="field">
-              <label for="team-captain">Team captain name <span class="req">*</span></label>
-              <input type="text" id="team-captain" name="captainName" required>
-            </div>
-            <div class="field">
-              <label for="team-email">Captain email <span class="req">*</span></label>
-              <input type="email" id="team-email" name="captainEmail" required>
-            </div>
-            <div class="field">
-              <label for="team-phone">Captain phone <span class="req">*</span></label>
-              <input type="tel" id="team-phone" name="captainPhone" required>
-            </div>
-            <div class="field">
-              <label for="team-size">Team size (incl. captain)</label>
-              <input type="text" id="team-size" name="teamSize" readonly data-team-size>
-            </div>
-          </div>
-
-          <div class="team-status-section">
-            <label>Is this a new team, or one that competed in a previous REEV edition? <span class="req">*</span></label>
-            <div class="radio-row">
-              <label class="radio-option"><input type="radio" name="teamStatus" value="new" data-team-status checked> New team</label>
-              <label class="radio-option"><input type="radio" name="teamStatus" value="previous" data-team-status> Previously participated team</label>
-            </div>
-            <div class="field field-wide" data-edition-field hidden style="margin-top:14px;">
-              <label for="team-edition">Which edition did you compete in? <span class="req">*</span></label>
-              <input type="text" id="team-edition" name="edition">
-            </div>
-          </div>
-
-          <div class="member-section">
-            <label>Other team members</label>
-            <p class="member-hint">Add every member besides the captain — name, branch, year, email and phone for each.</p>
-            <div class="member-list" data-member-list data-member-template="team-member-template"></div>
-            <button type="button" class="member-add" data-member-add>+ Add member</button>
-          </div>
-          <input type="hidden" name="participants" data-participants-json>
-
-          <div class="form-grid" style="margin-top:20px;">
-            <div class="field field-wide">
-              <label for="team-notes">Anything else we should know?</label>
-              <textarea id="team-notes" name="notes"></textarea>
-            </div>
-          </div>
-
-          <div class="form-actions">
-            <button type="button" class="btn-primary" data-step-next>Next: Faculty advisors →</button>
-          </div>
-        </div>
-
-        <div class="form-step" data-form-step="2" hidden>
-          <div class="advisor-block">
-            <label>Faculty Advisor 1 <span class="req">*</span></label>
-            <div class="form-grid">
-              <div class="field">
-                <label for="adv1-name">Name <span class="req">*</span></label>
-                <input type="text" id="adv1-name" name="advisor1Name" required>
-              </div>
-              <div class="field">
-                <label for="adv1-email">Email <span class="req">*</span></label>
-                <input type="email" id="adv1-email" name="advisor1Email" required>
-              </div>
-              <div class="field">
-                <label for="adv1-phone">Phone <span class="req">*</span></label>
-                <input type="tel" id="adv1-phone" name="advisor1Phone" required>
-              </div>
-            </div>
-          </div>
-          <div class="advisor-block" style="margin-top:22px;">
-            <label>Faculty Advisor 2 <span class="req">*</span></label>
-            <div class="form-grid">
-              <div class="field">
-                <label for="adv2-name">Name <span class="req">*</span></label>
-                <input type="text" id="adv2-name" name="advisor2Name" required>
-              </div>
-              <div class="field">
-                <label for="adv2-email">Email <span class="req">*</span></label>
-                <input type="email" id="adv2-email" name="advisor2Email" required>
-              </div>
-              <div class="field">
-                <label for="adv2-phone">Phone <span class="req">*</span></label>
-                <input type="tel" id="adv2-phone" name="advisor2Phone" required>
-              </div>
-            </div>
-          </div>
-
-          <p class="fee-note">Registration fee: <strong>₹20,000 + 18% GST (₹23,600 total)</strong>, paid securely via Razorpay after you submit this form.</p>
-          <div class="form-actions">
-            <button type="button" class="btn-ghost" data-step-back>← Back</button>
-            <button type="submit" class="btn-primary">Pay ₹23,600 &amp; submit ↗</button>
-            <p class="form-status" data-form-status></p>
-          </div>
-        </div>
-      </form>
+        <ul class="pay-steps">
+          <li><span>1</span>Open the Razorpay registration page</li>
+          <li><span>2</span>Fill in your details and pay securely (UPI, card or net banking)</li>
+          <li><span>3</span>Receive your receipt and confirmation by email</li>
+        </ul>
+      </div>
+      <p class="pay-help">Need a GST invoice or facing a payment issue? Write to <a href="mailto:manager@saeibs.org?subject=REEV%204.0%20Registration">manager@saeibs.org</a>.</p>
 
       <template id="team-member-template">
         <div class="member-row">
@@ -417,41 +321,22 @@
     </div>
 
     <div class="reg-tab-panel" id="tab-individual">
-      <p class="reveal" style="color:var(--steel);font-size:14.5px;margin-bottom:22px;max-width:640px;">Not part of a team? Register individually to attend REEV 4.0's technical sessions.</p>
-      <form class="reg-form reveal" data-reg-form="individual">
-        <div style="position:absolute;left:-9999px;top:-9999px;" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-        <div class="form-grid">
-          <div class="field">
-            <label for="ind-reg-name">Full name <span class="req">*</span></label>
-            <input type="text" id="ind-reg-name" name="fullName" required>
-          </div>
-          <div class="field">
-            <label for="ind-reg-college">College <span class="req">*</span></label>
-            <input type="text" id="ind-reg-college" name="college" required>
-          </div>
-          <div class="field">
-            <label for="ind-reg-year">Year of study <span class="req">*</span></label>
-            <input type="text" id="ind-reg-year" name="year" required>
-          </div>
-          <div class="field">
-            <label for="ind-reg-email">Email <span class="req">*</span></label>
-            <input type="email" id="ind-reg-email" name="email" required>
-          </div>
-          <div class="field">
-            <label for="ind-reg-phone">Phone <span class="req">*</span></label>
-            <input type="tel" id="ind-reg-phone" name="phone" required>
-          </div>
-          <div class="field field-wide">
-            <label for="ind-reg-reason">Why are you interested? <span class="req">*</span></label>
-            <textarea id="ind-reg-reason" name="reason" required></textarea>
-          </div>
+      <p class="reveal" style="color:var(--steel);font-size:14.5px;margin-bottom:22px;max-width:640px;">Not part of a team? Register individually to attend the REEV 4.0 Technical Webinar Series.</p>
+      <div class="pay-card reveal">
+        <div class="pay-card-main">
+          <span class="pay-tier">Individual registration</span>
+          <h3>Individual — REEV 4.0 Technical Sessions</h3>
+          <div class="pay-fee"><strong>₹5,000</strong> + 18% GST <span>= ₹5,900 total</span></div>
+          <p>Registration and payment are completed on our secure Razorpay page. You will be asked for your name, college and contact details. A payment receipt is emailed to you immediately, and the programme office confirms your registration by email.</p>
+          <a href="https://rzp.io/rzp/qba78DOA" class="btn-primary" target="_blank" rel="noopener">Register &amp; pay on Razorpay ↗</a>
         </div>
-        <p class="fee-note">Registration fee: <strong>₹2,000</strong>, paid securely via Razorpay after you submit this form.</p>
-        <div class="form-actions">
-          <button type="submit" class="btn-primary">Pay ₹2,000 &amp; submit ↗</button>
-          <p class="form-status" data-form-status></p>
-        </div>
-      </form>
+        <ul class="pay-steps">
+          <li><span>1</span>Open the Razorpay registration page</li>
+          <li><span>2</span>Fill in your details and pay securely (UPI, card or net banking)</li>
+          <li><span>3</span>Receive your receipt and confirmation by email</li>
+        </ul>
+      </div>
+      <p class="pay-help">Need a GST invoice or facing a payment issue? Write to <a href="mailto:manager@saeibs.org?subject=REEV%204.0%20Registration">manager@saeibs.org</a>.</p>
     </div>
   </div>
 </section>
