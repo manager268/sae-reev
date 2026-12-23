@@ -745,16 +745,41 @@
   .pay-help{font-size:13px;color:var(--steel);margin-top:16px;}
   .pay-help a{color:var(--orange-bright);}
   @media (max-width:760px){.pay-card{grid-template-columns:1fr;padding:24px;}.pay-steps{border-left:none;border-top:1px solid var(--line);padding:22px 0 0;}}
-  /* ============ REGISTERED TEAMS ============ */
-  .team-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
-  .team-card{position:relative;padding:24px 22px;border:1px solid var(--line);border-radius:10px;background:var(--panel);transition:transform .2s var(--ease-out-expo),border-color .2s;}
-  .team-card:hover{transform:translateY(-3px);border-color:var(--orange-bright);}
-  .team-card .tc-no{position:absolute;top:16px;right:18px;font-family:var(--mono);font-size:12px;color:var(--orange-bright);}
-  .team-card h3{font-family:var(--display);font-weight:600;font-size:19px;margin:0 0 10px;padding-right:28px;}
-  .team-card .tc-college{color:var(--ink);font-size:14px;line-height:1.5;margin:0 0 6px;}
-  .team-card .tc-city{color:var(--steel);font-size:13px;margin:0;}
-  @media (max-width:980px){.team-grid{grid-template-columns:repeat(2,1fr);}}
-  @media (max-width:560px){.team-grid{grid-template-columns:1fr;}}
+  /* ============ REGISTERED TEAMS BAND ============ */
+  .grid-band{position:relative;overflow:hidden;padding:72px 0 78px;background:
+    radial-gradient(900px 420px at 85% -10%, rgba(34,179,104,.22), transparent 60%),
+    radial-gradient(700px 380px at -10% 110%, rgba(34,179,104,.14), transparent 60%),
+    linear-gradient(160deg,#111a14 0%,#0d1310 55%,#141c17 100%);color:#f4f1e8;}
+  .grid-band::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;}
+  .grid-band .wrap{position:relative;}
+  .grid-head{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;margin-bottom:38px;}
+  .grid-kicker{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.14em;color:var(--orange-bright);margin-bottom:12px;}
+  .live-dot{width:9px;height:9px;border-radius:50%;background:var(--orange-bright);box-shadow:0 0 0 0 rgba(34,179,104,.6);animation:livePulse 1.8s infinite;}
+  @keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(34,179,104,.6);}70%{box-shadow:0 0 0 12px rgba(34,179,104,0);}100%{box-shadow:0 0 0 0 rgba(34,179,104,0);}}
+  .grid-head h2{font-family:var(--display);font-weight:600;font-size:clamp(26px,3.6vw,40px);line-height:1.15;margin:0 0 12px;color:#fff;}
+  .grid-head p{color:rgba(244,241,232,.72);font-size:15.5px;max-width:560px;margin:0;}
+  .grid-count{display:flex;align-items:center;gap:14px;padding:16px 24px;border:1px solid rgba(34,179,104,.45);border-radius:12px;background:rgba(34,179,104,.08);flex:0 0 auto;}
+  .grid-count .gc-num{font-family:var(--display);font-size:52px;font-weight:700;line-height:1;color:var(--orange-bright);}
+  .grid-count .gc-label{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:rgba(244,241,232,.8);line-height:1.5;}
+  .grid-cards{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;}
+  .grid-card{display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:#fff;color:var(--ink);box-shadow:0 18px 40px -22px rgba(0,0,0,.6);transition:transform .3s var(--ease-out-expo),box-shadow .3s;}
+  .grid-card:hover{transform:translateY(-6px);box-shadow:0 26px 50px -20px rgba(34,179,104,.45);}
+  .grid-card .gc-logo{height:112px;display:flex;align-items:center;justify-content:center;padding:18px 20px;background:#fff;border-bottom:3px solid var(--orange-bright);}
+  .grid-card .gc-logo img{max-height:76px;max-width:100%;width:auto;object-fit:contain;}
+  .grid-card .gc-body{padding:18px 20px 22px;background:#f7f5ef;flex:1;}
+  .grid-card .gc-badge{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#14804a;background:rgba(34,179,104,.13);padding:4px 9px;border-radius:20px;margin-bottom:10px;}
+  .grid-card h3{font-family:var(--display);font-weight:600;font-size:17px;line-height:1.25;margin:0 0 8px;}
+  .grid-card .gc-college{font-size:13.5px;line-height:1.45;margin:0 0 6px;color:var(--ink);}
+  .grid-card .gc-city{font-size:12.5px;color:var(--steel);margin:0;}
+  .grid-card--cta{justify-content:center;padding:26px 22px;background:transparent;color:#f4f1e8;border:1.5px dashed rgba(34,179,104,.7);box-shadow:none;text-decoration:none;}
+  .grid-card--cta:hover{background:rgba(34,179,104,.1);}
+  .grid-card--cta .gcc-plus{width:46px;height:46px;border-radius:50%;background:var(--orange-bright);color:#0d1310;font-size:28px;font-weight:600;display:flex;align-items:center;justify-content:center;margin-bottom:16px;}
+  .grid-card--cta h3{color:#fff;}
+  .grid-card--cta p{font-size:13.5px;line-height:1.5;color:rgba(244,241,232,.75);margin:0 0 16px;}
+  .grid-card--cta .gcc-link{font-weight:600;font-size:14px;color:var(--orange-bright);}
+  @media (max-width:1100px){.grid-cards{grid-template-columns:repeat(3,1fr);}}
+  @media (max-width:720px){.grid-head{flex-direction:column;align-items:flex-start;}.grid-cards{grid-template-columns:repeat(2,1fr);}}
+  @media (max-width:480px){.grid-cards{grid-template-columns:1fr;}}
   /* ============ FAQ ============ */
   .faq-list{max-width:860px;margin:0 auto;border-top:1px solid var(--line);}
   .faq-item{border-bottom:1px solid var(--line);}
