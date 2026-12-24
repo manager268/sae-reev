@@ -1037,3 +1037,17 @@
 @media (max-width:640px){.wa-float{width:56px;padding:0;justify-content:center;right:18px;bottom:18px;}.wa-float span{display:none;}.to-top{right:23px;bottom:86px;}}
 @media (prefers-reduced-motion:reduce){.wa-float::before{animation:none;}}
 .pay-card .pay-deadline{display:inline-block;font-size:13.5px;color:#14804a;background:rgba(34,179,104,.12);padding:6px 12px;border-radius:6px;margin:-4px 0 14px;}
+
+/* Session schedule: stacked cards on phones so the date column is always visible */
+@media (max-width:640px){
+  .session-table{min-width:0;}
+  .session-table thead{display:none;}
+  .session-table tr{display:block;padding:14px 18px;border-top:1px solid var(--line);}
+  .session-table tr:first-child{border-top:0;}
+  .session-table tr:nth-child(even){background:var(--panel);}
+  .session-table td,.session-table tr:nth-child(even) td{display:block;border:0;padding:2px 0;background:none;font-size:13.5px;}
+  .session-table td:first-child{font-size:15px;margin-bottom:4px;}
+  .session-table td:nth-child(2)::before{content:"Trainer: ";font-weight:600;color:var(--ink);}
+  .session-table td:nth-child(3)::before{content:"Partner: ";font-weight:600;color:var(--ink);}
+  .session-table td:nth-child(4){margin-top:4px;}
+}
