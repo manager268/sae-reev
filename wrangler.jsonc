@@ -2,6 +2,13 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "sae-reev",
   "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": true,
+  "routes": [
+    { "pattern": "saeindiareev.org", "custom_domain": true },
+    { "pattern": "www.saeindiareev.org", "custom_domain": true }
+  ],
+  "observability": { "enabled": true },
   "assets": {
     "directory": ".",
     "not_found_handling": "404-page",
