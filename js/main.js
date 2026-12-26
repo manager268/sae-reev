@@ -20,13 +20,24 @@
     });
   }
 
+  function hideLoader() { loader.classList.add('loader-hidden'); }
+
+  // Play the intro once per visit (first page only) and never wait for images/video:
+  // a full-screen overlay that waits for window.load hurts load time and SEO.
+  let seen = false;
+  try { seen = sessionStorage.getItem('reevIntro') === '1'; sessionStorage.setItem('reevIntro', '1'); } catch (e) {}
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (seen || reduce) { hideLoader(); return; }
+
   function playLoader() {
     loader.classList.remove('loader-hidden');
     restartDrive();
-    window.setTimeout(() => loader.classList.add('loader-hidden'), FADE_AT_MS);
+    window.setTimeout(hideLoader, FADE_AT_MS);
   }
 
-  window.addEventListener('load', playLoader);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', playLoader);
+  else playLoader();
+  window.setTimeout(hideLoader, 2500); // safety net
 })();
 
 /* Quick Links menu — built from assets/data/quick-links.js (window.QUICK_LINKS).
